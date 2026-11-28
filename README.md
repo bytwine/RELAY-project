@@ -1,3 +1,8 @@
+<div align="center">
+  <img src="./icon.svg" alt="Relay Logo" width="84" height="84" />
+  <h1>Relay</h1>
+  <p>Minimalist, private multi-model AI chat client built as a Progressive Web App (PWA).</p>
+</div>
 # Relay
 
 Minimalist, private multi-model AI chat client built as a Progressive Web App (PWA) for mobile and desktop.
