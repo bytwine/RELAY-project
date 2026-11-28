@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f10">
+  <meta name="description" content="Relay — prywatny klient czatu AI">
+  <title>Relay</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark-dimmed.min.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Historia rozmów">
+      <div class="sidebar-header">
+        <div class="brand-picker model-picker" id="brandModelPicker">
+          <button class="brand" id="brandButton" aria-label="Wybierz model" aria-haspopup="menu" aria-expanded="false" aria-controls="brandModelMenu" title="Zmień model">
+            <svg class="relay-logo brand-logo" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><linearGradient id="relayGradient" x1="20" y1="20" x2="180" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#68C8F6"/><stop offset=".52" stop-color="#6254F4"/><stop offset="1" stop-color="#B747E8"/></linearGradient></defs>
+              <path fill="url(#relayGradient)" d="M100 8c14 0 19 15 32 19 13 4 25-7 37 1s8 23 14 35 17 15 17 29-16 19-19 32 7 25-1 37-23 8-35 14-15 17-29 17-19-16-32-19-25 7-37-1-8-23-14-35-17-15-17-29 16-19 19-32-7-25 1-37 23-8 35-14S86 8 100 8Z"/>
+              <path class="logo-eye" d="M72 69c0-9 5-14 12-14s12 5 12 14v32c0 9-5 14-12 14s-12-5-12-14V69Zm32 0c0-9 5-14 12-14s12 5 12 14v32c0 9-5 14-12 14s-12-5-12-14V69Z"/>
+            </svg>
+            <span>Relay</span>
+          </button>
+          <div class="model-menu" id="brandModelMenu" role="menu" aria-label="Wybierz model"></div>
+        </div>
+        <button class="icon-button sidebar-close" id="sidebarClose" aria-label="Zamknij panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <button class="new-chat" id="newChat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Nowa rozmowa</span>
+        <kbd>⌘ N</kbd>
+      </button>
+      <nav class="chat-history" id="chatHistory" aria-label="Rozmowy"></nav>
+      <div class="sidebar-footer">
+        <button class="footer-button" id="accountButton">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.4 3.2-5.3 7-5.3s6.5 1.9 7 5.3"/></svg>
+          <span id="accountButtonLabel">Konto i synchronizacja</span>
+        </button>
+        <button class="footer-button" id="settingsButton">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06A1.7 1.7 0 0 0 16.44 18a1.7 1.7 0 0 0-1.04 1.55V20h-2v-.05A1.7 1.7 0 0 0 12.36 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.4 15a1.7 1.7 0 0 0-1.55-1.04H7.8v-2h.05A1.7 1.7 0 0 0 9.4 10.92a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.36 7a1.7 1.7 0 0 0 1.04-1.55V5.4h2v.05A1.7 1.7 0 0 0 16.44 7a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 10a1.7 1.7 0 0 0 1.55 1.04h.05v2h-.05A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          <span>Ustawienia</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="Otwórz historię">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-brand">Relay</div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="topSettingsButton" aria-label="Ustawienia">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06A1.7 1.7 0 0 0 16.44 18a1.7 1.7 0 0 0-1.04 1.55V20h-2v-.05A1.7 1.7 0 0 0 12.36 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.4 15a1.7 1.7 0 0 0-1.55-1.04H7.8v-2h.05A1.7 1.7 0 0 0 9.4 10.92a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.36 7a1.7 1.7 0 0 0 1.04-1.55V5.4h2v.05A1.7 1.7 0 0 0 16.44 7a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 10a1.7 1.7 0 0 0 1.55 1.04h.05v2h-.05A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="chat" id="chat" aria-live="polite">
+        <div class="empty-state" id="emptyState">
+          <div class="hero-orbit">
+            <svg class="relay-logo hero-logo" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><linearGradient id="heroGradient" x1="20" y1="20" x2="180" y2="180" gradientUnits="userSpaceOnUse"><stop stop-color="#68C8F6"/><stop offset=".52" stop-color="#6254F4"/><stop offset="1" stop-color="#B747E8"/></linearGradient></defs>
+              <path fill="url(#heroGradient)" d="M100 8c14 0 19 15 32 19 13 4 25-7 37 1s8 23 14 35 17 15 17 29-16 19-19 32 7 25-1 37-23 8-35 14-15 17-29 17-19-16-32-19-25 7-37-1-8-23-14-35-17-15-17-29 16-19 19-32-7-25 1-37 23-8 35-14S86 8 100 8Z"/>
+              <path class="logo-eye" d="M72 69c0-9 5-14 12-14s12 5 12 14v32c0 9-5 14-12 14s-12-5-12-14V69Zm32 0c0-9 5-14 12-14s12 5 12 14v32c0 9-5 14-12 14s-12-5-12-14V69Z"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <textarea id="messageInput" rows="1" maxlength="20000" placeholder="Napisz wiadomość…" aria-label="Wiadomość"></textarea>
+          <button class="send-button" id="sendButton" type="submit" aria-label="Wyślij">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="settings-modal" id="settingsModal">
+    <form method="dialog" class="settings-card" id="settingsForm">
+      <header class="settings-header">
+        <div>
+          <span class="settings-eyebrow">Konfiguracja</span>
+          <h2>Ustawienia</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Zamknij">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="settings-content">
+        <section class="settings-section">
+          <h3>Supabase</h3>
+          <label for="supabaseSetupKey">Supabase publishable / anon key</label>
+          <div class="password-field">
+            <input id="supabaseSetupKey" type="password" autocomplete="off" placeholder="sb_publishable_… lub anon key">
+            <button type="button" class="reveal-button" data-for="supabaseSetupKey" aria-label="Pokaż klucz Supabase">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+          <p class="field-note">Wymagany do logowania i synchronizacji. Znajdziesz go w ustawieniach API swojego projektu Supabase.</p>
+        </section>
+        <section class="settings-section">
+          <h3>Model</h3>
+          <label for="settingsModel">Aktywny model</label>
+          <select id="settingsModel"></select>
+          <p class="field-note">Model możesz zmienić w dowolnym momencie.</p>
+        </section>
+        <section class="settings-section">
+          <h3>Google Gemini</h3>
+          <label for="geminiKey">Google Gemini API Key</label>
+          <div class="password-field">
+            <input id="geminiKey" type="password" autocomplete="off" placeholder="Wklej klucz API">
+            <button type="button" class="reveal-button" data-for="geminiKey" aria-label="Pokaż klucz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+          <p class="field-note">Bez konta klucz zostaje na tym urządzeniu. Po zalogowaniu synchronizuje się w zaszyfrowanej kopii.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3>Wyszukiwanie w internecie</h3>
+          <label for="tavilyKey">Tavily Search API Key</label>
+          <div class="password-field">
+            <input id="tavilyKey" type="password" autocomplete="off" placeholder="Wklej klucz Tavily">
+            <button type="button" class="reveal-button" data-for="tavilyKey" aria-label="Pokaż klucz Tavily">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+          <p class="field-note">Relay wyszukuje automatycznie, gdy pytanie dotyczy bieżących informacji lub poprosisz o sprawdzenie czegoś. Klucz synchronizuje się wyłącznie w zaszyfrowanej kopii. <a href="https://app.tavily.com/home" target="_blank" rel="noopener noreferrer">Utwórz klucz Tavily</a>.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3>Azure AI Foundry</h3>
+          <label for="azureEndpoint">Azure Endpoint URL</label>
+          <input id="azureEndpoint" type="url" autocomplete="off" placeholder="https://twoj-zasob.openai.azure.com">
+          <label for="azureKey">Azure API Key</label>
+          <div class="password-field">
+            <input id="azureKey" type="password" autocomplete="off" placeholder="Wklej klucz API">
+            <button type="button" class="reveal-button" data-for="azureKey" aria-label="Pokaż klucz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+          <div class="deployment-grid">
+            <div>
+              <label for="claudeDeployment">Claude deployment</label>
+              <input id="claudeDeployment" type="text" placeholder="claude-sonnet">
+            </div>
+            <div>
+              <label for="gptDeployment">GPT deployment</label>
+              <input id="gptDeployment" type="text" placeholder="gpt-4o">
+            </div>
+            <div>
+              <label for="deepseekDeployment">DeepSeek deployment</label>
+              <input id="deepseekDeployment" type="text" placeholder="deepseek-r1">
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="settings-footer">
+        <button class="secondary-button" value="cancel">Anuluj</button>
+        <button class="primary-button" id="saveSettings" value="default">Zapisz</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="settings-modal" id="accountModal">
+    <form method="dialog" class="settings-card" id="accountForm">
+      <header class="settings-header">
+        <div>
+          <span class="settings-eyebrow">Relay Cloud</span>
+          <h2>Konto i synchronizacja</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Zamknij">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="settings-content">
+        <section class="settings-section">
+          <h3>Supabase</h3>
+          <p class="field-note">Projekt: svlrbxhsbawslfblhust.supabase.co. Wklej klucz publishable/anon z ustawień API. Przed rejestracją uruchom plik <code>supabase.sql</code> w SQL Editor projektu.</p>
+          <label for="supabaseAnonKey">Supabase publishable / anon key</label>
+          <div class="password-field">
+            <input id="supabaseAnonKey" type="password" autocomplete="off" placeholder="sb_publishable_… lub anon key">
+            <button type="button" class="reveal-button" data-for="supabaseAnonKey" aria-label="Pokaż klucz Supabase">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            </button>
+          </div>
+        </section>
+        <p class="account-status field-note" id="accountStatus" role="status" hidden></p>
+        <section class="settings-section" id="accountFields">
+          <h3>Logowanie</h3>
+          <label for="accountUsername">Nazwa użytkownika</label>
+          <input id="accountUsername" type="text" autocomplete="username" minlength="3" maxlength="32" placeholder="np. kuba">
+          <label for="accountName">Jak mamy się do Ciebie zwracać?</label>
+          <input id="accountName" type="text" autocomplete="name" maxlength="80" placeholder="Twoje imię">
+          <label for="accountPassword">Hasło</label>
+          <input id="accountPassword" type="password" autocomplete="current-password" minlength="10" placeholder="Co najmniej 10 znaków">
+          <p class="field-note">Login działa jako alias @relay.invalid. W Supabase wyłącz potwierdzanie e-maili — ten alias nie odbiera poczty. Nie będzie też odzyskiwania hasła e-mailem.</p>
+          <p class="field-note">Czaty i klucze API są szyfrowane w przeglądarce hasłem przed synchronizacją. Zapomnianego hasła nie da się użyć do odszyfrowania kopii.</p>
+        </section>
+      </div>
+      <footer class="settings-footer account-footer">
+        <button class="secondary-button" id="logoutAccount" type="button" hidden>Wyloguj</button>
+        <button class="secondary-button" id="registerAccount" type="button">Utwórz konto</button>
+        <button class="primary-button" id="loginAccount" type="button">Zaloguj</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="welcome-modal" id="welcomeModal" aria-labelledby="welcomeTitle" aria-describedby="welcomeDescription">
+    <div class="welcome-card">
+      <header class="welcome-header">
+        <img src="icon.svg" class="welcome-logo" alt="">
+        <span class="settings-eyebrow">Witaj w Relay</span>
+        <h2 id="welcomeTitle">Skonfiguruj Relay</h2>
+        <p id="welcomeDescription">Najpierw dodaj klucz Supabase i klucze wybranych modeli. Potem zalogujesz się lub utworzysz konto. Wszystko zmienisz później w Ustawieniach.</p>
+      </header>
+      <div class="welcome-models" id="welcomeModels" role="radiogroup" aria-label="Modele AI"></div>
+      <footer class="welcome-footer">
+        <div class="welcome-selection"><span class="provider-dot gemini"></span><span id="welcomeSelectionLabel"></span></div>
+        <div class="welcome-actions">
+          <button class="secondary-button" id="welcomeContinue" type="button">Używaj lokalnie</button>
+          <button class="primary-button" id="welcomeConfigure" type="button"><span>Konfiguruj usługi</span><span aria-hidden="true">→</span></button>
+        </div>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.12/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
