@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.bytwine.twa",
+        "sha256_cert_fingerprints": ["4B:30:66:3C:0D:EC:78:4E:5D:56:B3:CA:A5:A3:21:06:22:D7:4D:C2:6F:E9:D5:F0:31:6A:53:8B:87:E5:05:EB"]
+      }
+    }]
